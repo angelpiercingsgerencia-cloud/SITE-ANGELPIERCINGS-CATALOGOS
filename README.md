@@ -1,6 +1,6 @@
 # Angelpiercings · Catálogo profissional
 
-Vitrine responsiva para montar catálogos de joias em PDF. Os produtos, modelos, códigos e fotos vêm da loja Angelpiercings. Cada seleção fica salva no navegador em que foi criada.
+Vitrine responsiva para montar catálogos de joias em imagem. Os produtos, modelos, códigos e fotos vêm da loja Angelpiercings. Cada seleção fica salva no navegador em que foi criada.
 
 ## Publicar na Vercel
 
@@ -8,11 +8,11 @@ Vitrine responsiva para montar catálogos de joias em PDF. Os produtos, modelos,
 2. Na Vercel, abra **Add New → Project**, selecione o repositório e clique em **Import**.
 3. Em **Root Directory**, selecione a pasta que contém `vercel.json`. Se ele estiver na raiz do repositório, mantenha o padrão.
 4. Escolha **Other** em **Framework Preset**, deixe o comando de build em branco e clique em **Deploy**. O projeto já define a pasta de saída como `public`.
-5. Abra o endereço gerado. Selecione uma joia, abra **Minha seleção** e baixe um PDF para conferir a publicação.
+5. Abra o endereço gerado. Selecione uma joia, abra **Minha seleção** e baixe uma imagem para conferir a publicação.
 
 Se preferir publicar pelo terminal, abra a pasta extraída que contém `vercel.json` e execute `npx vercel --prod`. Entre na sua conta quando a Vercel solicitar.
 
-A vitrine, a busca, os filtros e o PDF funcionam com o catálogo público. A integração abaixo habilita a edição compartilhada de categorias.
+A vitrine, a busca, os filtros e a exportação em imagem funcionam com o catálogo público. A integração abaixo habilita a edição compartilhada de categorias.
 
 ## Ativar o painel de categorias
 
@@ -37,7 +37,7 @@ O painel começa com as categorias da loja e permite criar páginas, renomear, o
 - Clique em **+** nas peças desejadas. A seleção acompanha a navegação entre categorias.
 - Abra **Minha seleção** para editar foto, valor e legenda. **Duplicar linha** permite apresentar a mesma peça com outro preço ou foto.
 - Use **Aplicar** para preencher o mesmo valor em todas as linhas, ou deixe o campo de preço vazio.
-- **Baixar catálogo em PDF** gera um arquivo A4. Os preços digitados pertencem à seleção e não alteram a loja de origem.
+- **Baixar imagem do catálogo** gera um PNG com as peças da seleção. Os preços digitados pertencem à seleção e não alteram a loja de origem.
 
 ## Rodar localmente
 
@@ -55,7 +55,7 @@ Abra `http://localhost:3000`. Para testar a administração local, copie `.env.e
 | --- | --- |
 | `public/index.html`, `public/style.css` | Estrutura, tipografia, cores e layout responsivo. |
 | `public/assets/editorial*.webp` | Imagem ilustrativa da capa em duas resoluções. As fotos dos produtos vêm do catálogo. |
-| `public/app.js`, `public/selection.js`, `public/pdf.js` | Navegação, seleção e PDF. |
+| `public/app.js`, `public/selection.js`, `public/catalog-image.js` | Navegação, seleção e exportação em PNG. |
 | `public/admin.js`, `lib/admin.js` | Editor de categorias, sessões e persistência. |
 | `api/catalog.js`, `lib/catalog.js`, `lib/upstream.js` | API, leitura das páginas e extração dos dados. |
 

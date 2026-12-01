@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#14242d" />
     <meta
       name="description"
-      content="Catálogo profissional Angelpiercings. Escolha joias, personalize preços e fotos e baixe sua seleção em PDF."
+      content="Catálogo profissional Angelpiercings. Escolha joias, personalize preços e fotos e baixe sua seleção como imagem."
     />
     <title>Angelpiercings — Catálogo profissional</title>
     <link rel="icon" href="/assets/marca.svg" type="image/svg+xml" />
@@ -17,11 +17,7 @@
     <a class="skip" href="#acervo">Ir para o catálogo</a>
     <header class="mast">
       <div class="mast-inner wrap">
-        <a href="/" class="wordmark" aria-label="Angelpiercings, início"
-          ><img src="/assets/marca.svg" width="33" height="37" alt="" /><span
-            >Angelpiercings</span
-          ></a
-        >
+        <a href="/" class="wordmark" aria-label="Angelpiercings, início"><span>Angelpiercings</span></a>
         <nav aria-label="Principal">
           <a href="#acervo">Catálogo</a
           ><button id="navCategories">Categorias <i data-icon="chevron"></i></button>
@@ -42,7 +38,7 @@
           <p class="eyebrow"><span class="hairline"></span>Catálogo profissional</p>
           <h1 id="heroTitle">Joias para<br /><em>body piercing.</em></h1>
           <p class="hero-intro">
-            Escolha as joias, defina os preços e crie um catálogo em PDF para os seus clientes.
+            Escolha as joias, defina os preços e crie uma imagem do catálogo para os seus clientes.
           </p>
           <a class="hero-cta" href="#acervo"
             >Explorar catálogo <i data-icon="arrow-down-right"></i
@@ -142,7 +138,7 @@
     <dialog id="selection" class="drawer selection" aria-labelledby="selectionTitle">
       <div class="drawer-head">
         <div>
-          <p class="eyebrow">Catálogo em PDF</p>
+          <p class="eyebrow">Catálogo em imagem</p>
           <h2 id="selectionTitle">Minha seleção</h2>
         </div>
         <button class="icon-button" data-close aria-label="Fechar seleção">
@@ -167,9 +163,9 @@
           <span id="selectionTotal"></span
           ><button id="clearSelection" class="text-action">Limpar seleção</button>
         </div>
-        <p id="pdfStatus" class="note" role="status"></p>
-        <button class="dark pdf-button" id="pdf">
-          <i data-icon="download"></i>Baixar catálogo em PDF
+        <p id="imageStatus" class="note" role="status"></p>
+        <button class="dark export-button" id="downloadImage">
+          <i data-icon="download"></i>Baixar imagem do catálogo
         </button>
       </div>
     </dialog>

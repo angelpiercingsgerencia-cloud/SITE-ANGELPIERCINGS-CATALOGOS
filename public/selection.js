@@ -18,12 +18,12 @@ function update() {
   persist();
   $('navCount').textContent = rows.length;
   $('selectionTotal').textContent =
-    rows.length + (rows.length === 1 ? ' linha no PDF' : ' linhas no PDF');
+    rows.length + (rows.length === 1 ? ' peça selecionada' : ' peças selecionadas');
   $('openSelection').setAttribute(
     'aria-label',
     'Minha seleção, ' + $('selectionTotal').textContent,
   );
-  $('pdf').disabled = !rows.length || working;
+  $('downloadImage').disabled = !rows.length || working;
   $('clearSelection').disabled = !rows.length || working;
   $('applyPrice').disabled = !rows.length || working;
   $('priceTools').hidden = !rows.length;
@@ -46,7 +46,7 @@ export function toggleProduct(product) {
     rows.push({ id: crypto.randomUUID(), product, image: product.image, price: '', legend: '' });
     message('Peça adicionada à sua seleção.');
   }
-  $('pdfStatus').textContent = '';
+  $('imageStatus').textContent = '';
   update();
 }
 function field(text, property, row, placeholder) {
@@ -167,7 +167,7 @@ export function initSelection(onChange) {
     rows = [];
   }
   $('openSelection').onclick = () => {
-    $('pdfStatus').textContent = '';
+    $('imageStatus').textContent = '';
     renderRows();
     showDialog('selection');
   };
@@ -176,7 +176,7 @@ export function initSelection(onChange) {
     rows = [];
     update();
     renderRows();
-    $('pdfStatus').textContent = '';
+    $('imageStatus').textContent = '';
   };
   $('applyPrice').onclick = () => {
     rows.forEach((r) => {
@@ -185,24 +185,24 @@ export function initSelection(onChange) {
     update();
     renderRows();
   };
-  $('pdf').onclick = async () => {
+  $('downloadImage').onclick = async () => {
     if (working || !rows.length) return;
     working = true;
     update();
     try {
-      $('pdfStatus').textContent = 'Preparando catálogo…';
-      const { exportPdf } = await import('./pdf.js');
-      const missing = await exportPdf(
+      $('imageStatus').textContent = 'Preparando catálogo…';
+      const { exportCatalogImage } = await import('./catalog-image.js');
+      const missing = await exportCatalogImage(
         rows.map((r) => ({ ...r })),
         (progress) => {
-          $('pdfStatus').textContent = progress;
+          $('imageStatus').textContent = progress;
         },
       );
-      $('pdfStatus').textContent = missing
-        ? 'PDF gerado. Linhas com foto indisponível: ' + missing + '.'
-        : 'Catálogo em PDF gerado.';
+      $('imageStatus').textContent = missing
+        ? 'Imagem gerada. Peças com foto indisponível: ' + missing + '.'
+        : 'Imagem do catálogo gerada.';
     } catch (err) {
-      $('pdfStatus').textContent = err.message || 'Não foi possível gerar o PDF.';
+      $('imageStatus').textContent = err.message || 'Não foi possível gerar a imagem.';
     } finally {
       working = false;
       update();

@@ -642,7 +642,7 @@ footer .text-action svg {
   justify-content: space-between;
   font-size: 13px;
 }
-.pdf-button {
+.export-button {
   width: 100%;
   margin-top: 10px;
 }
@@ -866,9 +866,6 @@ footer .text-action svg {
   }
   .wordmark span {
     font-size: 28px;
-  }
-  .wordmark img {
-    width: 27px;
   }
   .hero-copy {
     padding: 28px var(--gutter);
