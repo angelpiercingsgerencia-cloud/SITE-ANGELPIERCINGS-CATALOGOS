@@ -36,62 +36,103 @@ function wrapText(ctx, text, width) {
   return lines;
 }
 
+const colors = {
+  ink: '#172936',
+  night: '#152630',
+  paper: '#fbfaf7',
+  stone: '#f2f0eb',
+  line: '#d8d8d1',
+  muted: '#5d686d',
+  brass: '#a58759',
+  price: '#f0e8d9',
+};
+const photoHeight = 330;
+const cardInset = 28;
+const priceFont = '700 36px DM, Arial, sans-serif';
+const priceStep = 44;
+
 function describe(ctx, row, width) {
   const { code, model, name } = row.product;
   const details = code + (model && model !== code ? '  /  Modelo ' + model : '');
-  return [
-    [details, '17px Arial', 23, '#55554e'],
-    [name, 'bold 25px Georgia', 30, '#172936'],
-    [row.legend, '19px Arial', 25, '#172936'],
-    [row.price, 'bold 23px Arial', 28, '#172936'],
+  const groups = [
+    [details, '600 17px DM, Arial, sans-serif', 24, colors.muted],
+    [name, '600 36px Cormorant, Georgia, serif', 37, colors.ink],
+    [row.legend, '20px DM, Arial, sans-serif', 27, colors.muted],
   ].filter(([value]) => value).map(([value, font, step, color]) => {
     ctx.font = font;
     return { font, step, color, lines: wrapText(ctx, value, width) };
   });
+  ctx.font = priceFont;
+  const price = row.price ? wrapText(ctx, row.price, width - 32) : [];
+  return {
+    groups,
+    price,
+    textHeight: groups.reduce((sum, group) => sum + group.lines.length * group.step + 7, 0),
+    priceHeight: price.length ? 16 + price.length * priceStep : 0,
+  };
 }
 
 function drawCard(ctx, card, photo, x, y, width, height) {
-  ctx.strokeStyle = '#dbdad4';
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(x, y, width, height);
+  ctx.fillStyle = colors.stone;
+  ctx.fillRect(x, y, width, photoHeight);
+  ctx.strokeStyle = colors.line;
   ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
-  const photoHeight = 260;
   if (photo) {
-    const ratio = Math.min((width - 36) / photo.width, (photoHeight - 20) / photo.height);
+    const ratio = Math.min((width - 30) / photo.width, (photoHeight - 24) / photo.height);
     const w = photo.width * ratio, h = photo.height * ratio;
     ctx.drawImage(photo, x + (width - w) / 2, y + (photoHeight - h) / 2, w, h);
   } else {
-    ctx.fillStyle = '#666';
-    ctx.font = '18px Arial';
+    ctx.fillStyle = colors.muted;
+    ctx.font = '20px DM, Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('Foto indisponível', x + width / 2, y + photoHeight / 2);
     ctx.textAlign = 'left';
   }
-  ctx.beginPath();
-  ctx.moveTo(x + 18, y + photoHeight);
-  ctx.lineTo(x + width - 18, y + photoHeight);
-  ctx.stroke();
-  let textY = y + photoHeight + 18;
-  for (const { font, step, color, lines } of card) {
+  let textY = y + photoHeight + 21;
+  for (const { font, step, color, lines } of card.groups) {
     ctx.font = font;
     ctx.fillStyle = color;
     for (const line of lines) {
-      ctx.fillText(line, x + 18, textY);
+      ctx.fillText(line, x + cardInset, textY);
       textY += step;
     }
-    textY += 6;
+    textY += 7;
+  }
+  if (card.price.length) {
+    const priceY = y + height - cardInset - card.priceHeight;
+    ctx.fillStyle = colors.price;
+    ctx.fillRect(x + cardInset, priceY, width - 2 * cardInset, card.priceHeight);
+    ctx.fillStyle = colors.brass;
+    ctx.fillRect(x + cardInset, priceY, 3, card.priceHeight);
+    ctx.fillStyle = colors.ink;
+    ctx.font = priceFont;
+    card.price.forEach((line, i) => {
+      ctx.fillText(line, x + cardInset + 16, priceY + 8 + i * priceStep);
+    });
   }
 }
 
 export async function exportCatalogImage(rows, status) {
+  await Promise.allSettled([
+    document.fonts.load('600 36px Cormorant'),
+    document.fonts.load('italic 72px Cormorant'),
+    document.fonts.load('400 20px DM'),
+    document.fonts.load('700 36px DM'),
+  ]);
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-  const width = 1200, margin = 42, gap = 28, header = 128;
+  const width = 1200, margin = 48, gap = 28, header = 232;
   const columns = Math.min(2, rows.length);
   const cardWidth = (width - margin * 2 - gap * (columns - 1)) / columns;
-  const cards = rows.map((row) => describe(ctx, row, cardWidth - 36));
+  const cards = rows.map((row) => describe(ctx, row, cardWidth - 2 * cardInset));
   const rowHeights = [];
   for (let i = 0; i < rows.length; i += columns) {
-    rowHeights.push(Math.max(...cards.slice(i, i + columns).map((card) =>
-      290 + card.reduce((sum, group) => sum + group.lines.length * group.step + 6, 0))));
+    const pair = cards.slice(i, i + columns);
+    const maxText = Math.max(...pair.map((card) => card.textHeight));
+    const maxPrice = Math.max(...pair.map((card) => card.priceHeight));
+    rowHeights.push(photoHeight + 21 + maxText + (maxPrice ? 10 + maxPrice : 0) + cardInset);
   }
   const height = header + margin + rowHeights.reduce((sum, size) => sum + size + gap, -gap);
   const scale = Math.min(1, 8192 / height, Math.sqrt(8_000_000 / (width * height)));
@@ -99,22 +140,25 @@ export async function exportCatalogImage(rows, status) {
   canvas.height = Math.ceil(height * scale);
   ctx.scale(scale, scale);
   ctx.textBaseline = 'top';
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = colors.paper;
   ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#172936';
-  ctx.font = '44px Georgia';
-  ctx.fillText('Angelpiercings', margin, 25);
-  ctx.font = '20px Arial';
-  ctx.fillText('Catálogo de joias', margin, 81);
-  ctx.textAlign = 'right';
   const date = new Date();
-  ctx.fillText(date.toLocaleDateString('pt-BR'), width - margin, 81);
+  const backdrop = ctx.createLinearGradient(0, 0, width, 184);
+  backdrop.addColorStop(0, colors.night);
+  backdrop.addColorStop(1, '#263d49');
+  ctx.fillStyle = backdrop;
+  ctx.fillRect(0, 0, width, 184);
+  ctx.fillStyle = colors.brass;
+  ctx.fillRect(margin, 48, 46, 2);
+  ctx.fillRect(0, 184, width, 2);
+  ctx.fillStyle = colors.paper;
+  ctx.font = 'italic 72px Cormorant, Georgia, serif';
+  ctx.fillText('Catálogo de joias', margin, 63);
+  ctx.textAlign = 'right';
+  ctx.fillStyle = '#ebe0cf';
+  ctx.font = '600 21px DM, Arial, sans-serif';
+  ctx.fillText(date.toLocaleDateString('pt-BR'), width - margin, 124);
   ctx.textAlign = 'left';
-  ctx.strokeStyle = '#af9a75';
-  ctx.beginPath();
-  ctx.moveTo(margin, 109);
-  ctx.lineTo(width - margin, 109);
-  ctx.stroke();
 
   let missing = 0, y = header;
   for (let start = 0; start < rows.length; start += 4) {
@@ -141,7 +185,7 @@ export async function exportCatalogImage(rows, status) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Angelpiercings-catalogo-' + date.toLocaleDateString('sv-SE') + '.png';
+  link.download = 'catalogo-de-joias-' + date.toLocaleDateString('sv-SE') + '.png';
   document.body.append(link);
   link.click();
   link.remove();
