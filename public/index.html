@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#14242d" />
+    <meta
+      name="description"
+      content="Catálogo profissional Angelpiercings. Escolha joias, personalize preços e fotos e baixe sua seleção em PDF."
+    />
+    <title>Angelpiercings — Catálogo profissional</title>
+    <link rel="icon" href="/assets/marca.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip" href="#acervo">Ir para o catálogo</a>
+    <header class="mast">
+      <div class="mast-inner wrap">
+        <a href="/" class="wordmark" aria-label="Angelpiercings, início"
+          ><img src="/assets/marca.svg" width="33" height="37" alt="" /><span
+            >Angelpiercings</span
+          ></a
+        >
+        <nav aria-label="Principal">
+          <a href="#acervo">Catálogo</a
+          ><button id="navCategories">Categorias <i data-icon="chevron"></i></button>
+        </nav>
+        <div class="mast-actions">
+          <button id="navSearch" class="icon-button" aria-label="Buscar no catálogo">
+            <i data-icon="search"></i>
+          </button>
+          <button id="openSelection" class="selection-link">
+            <i data-icon="bag"></i><span>Minha seleção</span><b id="navCount">0</b>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main id="store">
+      <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="hairline"></span>Catálogo profissional</p>
+          <h1 id="heroTitle">Joias para<br /><em>body piercing.</em></h1>
+          <p class="hero-intro">
+            Escolha as joias, defina os preços e crie um catálogo em PDF para os seus clientes.
+          </p>
+          <a class="hero-cta" href="#acervo"
+            >Explorar catálogo <i data-icon="arrow-down-right"></i
+          ></a>
+        </div>
+        <picture class="hero-photo"
+          ><source media="(max-width:600px)" srcset="/assets/editorial-mobile.webp" />
+          <img
+            src="/assets/editorial.webp"
+            fetchpriority="high"
+            alt="Composição de argolas douradas e pontos de luz na orelha de uma modelo"
+            width="1350"
+            height="900"
+        /></picture>
+      </section>
+      <section class="collection wrap" id="acervo" aria-labelledby="collectionTitle">
+        <p class="eyebrow section-label"><span class="hairline"></span>Acervo de joias</p>
+        <div class="collection-head">
+          <div class="heading-pair">
+            <h2 id="collectionTitle">Lançamentos</h2>
+            <span id="resultCount"></span>
+          </div>
+          <div class="tools">
+            <label class="search"
+              ><i data-icon="search"></i
+              ><input
+                id="search"
+                type="search"
+                aria-label="Buscar por nome, modelo ou código nesta categoria"
+                placeholder="Buscar por nome ou código"
+            /></label>
+            <button class="outlined" id="openFilters">
+              <i data-icon="filter"></i>Filtros<span id="filterDot" hidden> •</span>
+            </button>
+          </div>
+        </div>
+        <nav id="tabs" class="tabs" aria-label="Categorias em destaque"></nav>
+        <div id="statusLine" class="status-line" role="status">
+          <span id="status">Carregando catálogo…</span
+          ><button class="text-action" id="retry" hidden>Tentar novamente</button>
+        </div>
+        <div id="grid" class="grid" aria-label="Peças da categoria"></div>
+        <button id="more" class="outlined more" hidden>
+          Mostrar mais joias <i data-icon="plus"></i>
+        </button>
+      </section>
+    </main>
+    <main class="wrap admin" id="admin" hidden>
+      <div class="collection-head">
+        <h1>Gestão de categorias</h1>
+        <button class="outlined" id="back">Voltar ao catálogo</button>
+      </div>
+      <form id="loginForm" class="login panel">
+        <h2>Acesso administrativo</h2>
+        <label
+          >Usuário<input name="username" value="admin" autocomplete="username" required
+        /></label>
+        <label
+          >Senha<input
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            required /></label
+        ><button class="dark">Entrar</button>
+      </form>
+      <div class="admin-actions" id="adminTools" hidden>
+        <button id="newPage">Nova página</button><button id="newCategory">Nova categoria</button
+        ><button id="save" class="dark">Salvar alterações</button
+        ><button id="reset">Restaurar padrão</button><button id="logout">Sair</button>
+      </div>
+      <p id="adminStatus" class="note" role="status"></p>
+      <div class="kanban-board" id="board"></div>
+    </main>
+    <footer class="wrap">
+      <span class="footer-brand">Angelpiercings</span
+      ><button class="text-action" id="openAdmin">
+        <i data-icon="settings"></i>Administrar categorias
+      </button>
+    </footer>
+    <dialog id="filters" class="drawer" aria-labelledby="filterTitle">
+      <div class="drawer-head">
+        <h2 id="filterTitle">Filtros</h2>
+        <button class="icon-button" data-close aria-label="Fechar filtros">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <h3>Categorias</h3>
+        <div id="categories"></div>
+        <div class="words">
+          <h3>Palavras da categoria</h3>
+          <button class="text-action" id="clearWord" hidden>Limpar palavra escolhida</button>
+          <div id="wordChips"></div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="selection" class="drawer selection" aria-labelledby="selectionTitle">
+      <div class="drawer-head">
+        <div>
+          <p class="eyebrow">Catálogo em PDF</p>
+          <h2 id="selectionTitle">Minha seleção</h2>
+        </div>
+        <button class="icon-button" data-close aria-label="Fechar seleção">
+          <i data-icon="close"></i>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div id="priceTools" class="bulk">
+          <label
+            >Preço para todas as linhas<input
+              id="defaultPrice"
+              type="text"
+              inputmode="decimal"
+              maxlength="36"
+              placeholder="Ex. R$ 89,90" /></label
+          ><button id="applyPrice" class="outlined">Aplicar</button>
+        </div>
+        <div id="entries"></div>
+      </div>
+      <div class="drawer-foot">
+        <div class="selection-meta">
+          <span id="selectionTotal"></span
+          ><button id="clearSelection" class="text-action">Limpar seleção</button>
+        </div>
+        <p id="pdfStatus" class="note" role="status"></p>
+        <button class="dark pdf-button" id="pdf">
+          <i data-icon="download"></i>Baixar catálogo em PDF
+        </button>
+      </div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
