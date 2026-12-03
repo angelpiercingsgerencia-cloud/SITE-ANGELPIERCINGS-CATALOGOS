@@ -135,8 +135,13 @@ i[data-icon] {
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   white-space: nowrap;
+}
+.wordmark img {
+  flex: none;
+  width: 30px;
+  height: auto;
 }
 .wordmark span,
 .footer-brand {
@@ -867,6 +872,9 @@ footer .text-action svg {
   .wordmark span {
     font-size: 28px;
   }
+  .wordmark img {
+    width: 23px;
+  }
   .hero-copy {
     padding: 28px var(--gutter);
     min-height: 300px;
@@ -971,7 +979,14 @@ footer .text-action svg {
     width: 16px;
   }
   .wordmark {
-    gap: 4px;
+    gap: 5px;
+  }
+  .wordmark span {
+    font-size: 25px;
+    letter-spacing: -1px;
+  }
+  .wordmark img {
+    width: 20px;
   }
   footer .text-action {
     font-size: 11px;
