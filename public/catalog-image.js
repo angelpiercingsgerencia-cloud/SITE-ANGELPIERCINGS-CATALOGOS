@@ -41,13 +41,12 @@ const colors = {
   night: '#152630',
   paper: '#fbfaf7',
   stone: '#f2f0eb',
-  line: '#d8d8d1',
   muted: '#5d686d',
   brass: '#a58759',
-  price: '#f0e8d9',
 };
-const photoHeight = 330;
-const cardInset = 28;
+const photoDiameter = 342;
+const textGap = 24;
+const textInset = 24;
 const priceFont = '700 36px DM, Arial, sans-serif';
 const priceStep = 44;
 
@@ -63,53 +62,52 @@ function describe(ctx, row, width) {
     return { font, step, color, lines: wrapText(ctx, value, width) };
   });
   ctx.font = priceFont;
-  const price = row.price ? wrapText(ctx, row.price, width - 32) : [];
+  const price = row.price ? wrapText(ctx, row.price, width) : [];
   return {
     groups,
     price,
     textHeight: groups.reduce((sum, group) => sum + group.lines.length * group.step + 7, 0),
-    priceHeight: price.length ? 16 + price.length * priceStep : 0,
+    priceHeight: price.length * priceStep,
   };
 }
 
-function drawCard(ctx, card, photo, x, y, width, height) {
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(x, y, width, height);
+function drawProduct(ctx, card, photo, center, y, height) {
+  const radius = photoDiameter / 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(center, y + radius, radius, 0, Math.PI * 2);
+  ctx.clip();
   ctx.fillStyle = colors.stone;
-  ctx.fillRect(x, y, width, photoHeight);
-  ctx.strokeStyle = colors.line;
-  ctx.strokeRect(x + 0.5, y + 0.5, width - 1, height - 1);
+  ctx.fillRect(center - radius, y, photoDiameter, photoDiameter);
   if (photo) {
-    const ratio = Math.min((width - 30) / photo.width, (photoHeight - 24) / photo.height);
-    const w = photo.width * ratio, h = photo.height * ratio;
-    ctx.drawImage(photo, x + (width - w) / 2, y + (photoHeight - h) / 2, w, h);
+    const scale = photoDiameter / Math.max(photo.width, photo.height);
+    const width = photo.width * scale;
+    const height = photo.height * scale;
+    ctx.drawImage(photo, center - width / 2, y + radius - height / 2, width, height);
   } else {
     ctx.fillStyle = colors.muted;
     ctx.font = '20px DM, Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Foto indisponível', x + width / 2, y + photoHeight / 2);
-    ctx.textAlign = 'left';
+    ctx.fillText('Foto indisponível', center, y + radius - 12);
   }
-  let textY = y + photoHeight + 21;
+  ctx.restore();
+  ctx.textAlign = 'center';
+  let textY = y + photoDiameter + textGap;
   for (const { font, step, color, lines } of card.groups) {
     ctx.font = font;
     ctx.fillStyle = color;
     for (const line of lines) {
-      ctx.fillText(line, x + cardInset, textY);
+      ctx.fillText(line, center, textY);
       textY += step;
     }
     textY += 7;
   }
   if (card.price.length) {
-    const priceY = y + height - cardInset - card.priceHeight;
-    ctx.fillStyle = colors.price;
-    ctx.fillRect(x + cardInset, priceY, width - 2 * cardInset, card.priceHeight);
-    ctx.fillStyle = colors.brass;
-    ctx.fillRect(x + cardInset, priceY, 3, card.priceHeight);
-    ctx.fillStyle = colors.ink;
+    const priceY = y + height - card.priceHeight;
+    ctx.fillStyle = '#785a32';
     ctx.font = priceFont;
     card.price.forEach((line, i) => {
-      ctx.fillText(line, x + cardInset + 16, priceY + 8 + i * priceStep);
+      ctx.fillText(line, center, priceY + i * priceStep);
     });
   }
 }
@@ -123,18 +121,18 @@ export async function exportCatalogImage(rows, status) {
   ]);
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-  const width = 1200, margin = 48, gap = 28, header = 232;
+  const width = 1200, margin = 54, columnGap = 36, rowGap = 52, header = 232;
   const columns = Math.min(2, rows.length);
-  const cardWidth = (width - margin * 2 - gap * (columns - 1)) / columns;
-  const cards = rows.map((row) => describe(ctx, row, cardWidth - 2 * cardInset));
+  const columnWidth = (width - margin * 2 - columnGap * (columns - 1)) / columns;
+  const products = rows.map((row) => describe(ctx, row, columnWidth - 2 * textInset));
   const rowHeights = [];
   for (let i = 0; i < rows.length; i += columns) {
-    const pair = cards.slice(i, i + columns);
+    const pair = products.slice(i, i + columns);
     const maxText = Math.max(...pair.map((card) => card.textHeight));
     const maxPrice = Math.max(...pair.map((card) => card.priceHeight));
-    rowHeights.push(photoHeight + 21 + maxText + (maxPrice ? 10 + maxPrice : 0) + cardInset);
+    rowHeights.push(photoDiameter + textGap + maxText + (maxPrice ? 10 + maxPrice : 0));
   }
-  const height = header + margin + rowHeights.reduce((sum, size) => sum + size + gap, -gap);
+  const height = header + margin + rowHeights.reduce((sum, size) => sum + size + rowGap, -rowGap);
   const scale = Math.min(1, 8192 / height, Math.sqrt(8_000_000 / (width * height)));
   canvas.width = Math.ceil(width * scale);
   canvas.height = Math.ceil(height * scale);
@@ -172,8 +170,9 @@ export async function exportCatalogImage(rows, status) {
         const rowHeight = rowHeights[Math.floor(i / columns)];
         const photo = photos.get(row.image);
         if (!photo) missing++;
-        drawCard(ctx, cards[i], photo, margin + column * (cardWidth + gap), y, cardWidth, rowHeight);
-        if (column === columns - 1) y += rowHeight + gap;
+        const center = margin + columnWidth / 2 + column * (columnWidth + columnGap);
+        drawProduct(ctx, products[i], photo, center, y, rowHeight);
+        if (column === columns - 1) y += rowHeight + rowGap;
       });
     } finally {
       for (const photo of photos.values()) photo?.close();
